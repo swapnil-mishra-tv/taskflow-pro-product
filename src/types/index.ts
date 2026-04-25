@@ -315,3 +315,94 @@ export interface SectionBackground {
   opacity?: number;
   overlay?: boolean;
 }
+
+// Pricing Types
+export interface PricingTier {
+  id: string;
+  name: string;
+  description: string;
+  basePrice: number;
+  pricePerUser: number;
+  pricePerProject: number;
+  features: string[];
+  limits: PricingLimits;
+  highlighted: boolean;
+  badge?: string;
+  ctaText: string;
+  ctaAction: string;
+}
+
+export interface PricingLimits {
+  maxUsers: number;
+  maxProjects: number;
+  storageGB: number;
+  apiCallsPerMonth: number;
+  dataRetentionMonths: number;
+}
+
+export interface PricingCalculation {
+  activeUsers: number;
+  projects: number;
+  selectedTier: string;
+  monthlyTotal: number;
+  annualTotal: number;
+  savings: number;
+  breakdown: CostBreakdown;
+}
+
+export interface CostBreakdown {
+  basePrice: number;
+  userCosts: number;
+  projectCosts: number;
+  addOns: number;
+  discounts: number;
+}
+
+export interface PricingFAQ {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  priority: number;
+}
+
+export interface ComparisonMetric {
+  label: string;
+  usageBased: string;
+  perSeat: string;
+  advantage: boolean;
+}
+
+// Pricing Calculator State
+export interface CalculatorInputs {
+  activeUsers: number;
+  totalUsers: number;
+  projects: number;
+  billingCycle: 'monthly' | 'annual';
+  selectedTier: string;
+}
+
+export interface CalculatorResult {
+  monthlyBase: number;
+  monthlyUsers: number;
+  monthlyProjects: number;
+  monthlyTotal: number;
+  annualTotal: number;
+  annualSavings: number;
+  perUserCost: number;
+  breakdown: CostBreakdown;
+  comparison: {
+    perSeatEquivalent: number;
+    savings: number;
+    savingsPercentage: number;
+  };
+}
+
+export interface PricingConfig {
+  annualDiscount: number;
+  perSeatBasePrice: number;
+  currency: string;
+  currencySymbol: string;
+  maxUsers: number;
+  maxProjects: number;
+}

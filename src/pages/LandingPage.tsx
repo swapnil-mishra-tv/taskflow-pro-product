@@ -1,5 +1,6 @@
 import { Hero } from '../components/Hero';
 import { Features } from '../components/Features';
+import { Pricing } from '../components/Pricing';
 import { useScrollToSection } from '../hooks/useScrollToSection';
 
 export function LandingPage(): JSX.Element {
@@ -83,142 +84,8 @@ export function LandingPage(): JSX.Element {
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section id="pricing" className="section-padding bg-slate-50">
-        <div className="container-custom">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-medium mb-6">
-              <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-              Simple Pricing
-            </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
-              Choose Your Plan
-            </h2>
-            <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
-              Start with our free trial and scale as your team grows. All plans include our core analytics features.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                name: 'Starter',
-                price: '$29',
-                period: 'per team/month',
-                description: 'Perfect for small engineering teams',
-                features: [
-                  'Up to 10 team members',
-                  'Basic analytics dashboard',
-                  'Sprint tracking',
-                  'Email support',
-                  '30-day data retention'
-                ],
-                highlighted: false,
-                cta: 'Start Free Trial'
-              },
-              {
-                name: 'Professional',
-                price: '$79',
-                period: 'per team/month',
-                description: 'Advanced analytics for growing teams',
-                features: [
-                  'Up to 50 team members',
-                  'Advanced analytics & insights',
-                  'Predictive modeling',
-                  'Custom metrics & dashboards',
-                  'Priority support',
-                  '1-year data retention',
-                  'API access'
-                ],
-                highlighted: true,
-                cta: 'Start Free Trial'
-              },
-              {
-                name: 'Enterprise',
-                price: 'Custom',
-                period: 'contact sales',
-                description: 'Tailored solutions for large organizations',
-                features: [
-                  'Unlimited team members',
-                  'Custom integrations',
-                  'Advanced security & compliance',
-                  'Dedicated customer success',
-                  'Custom training & onboarding',
-                  'Unlimited data retention',
-                  'SLA guarantee'
-                ],
-                highlighted: false,
-                cta: 'Contact Sales'
-              }
-            ].map((plan) => (
-              <div 
-                key={plan.name}
-                className={`bg-white rounded-3xl p-8 border-2 transition-all duration-300 hover:shadow-xl ${
-                  plan.highlighted 
-                    ? 'border-blue-500 shadow-xl scale-105 relative' 
-                    : 'border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                {plan.highlighted && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <div className="bg-blue-500 text-white text-sm font-semibold px-6 py-2 rounded-full">
-                      Most Popular
-                    </div>
-                  </div>
-                )}
-                
-                <div className="text-center mb-8">
-                  <h3 className="text-2xl font-bold text-slate-900 mb-2">{plan.name}</h3>
-                  <div className="mb-4">
-                    <span className="text-5xl font-bold text-slate-900">{plan.price}</span>
-                    {plan.price !== 'Custom' && <span className="text-slate-600 ml-2">{plan.period}</span>}
-                  </div>
-                  <p className="text-slate-600">{plan.description}</p>
-                </div>
-
-                <ul className="space-y-4 mb-8">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start">
-                      <div className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
-                        <span className="text-green-600 text-sm">✓</span>
-                      </div>
-                      <span className="text-slate-600">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <button 
-                  className={`w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-300 ${
-                    plan.highlighted
-                      ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl'
-                      : 'bg-slate-100 text-slate-900 hover:bg-slate-200'
-                  }`}
-                >
-                  {plan.cta}
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <p className="text-slate-600 mb-4">All plans include a 14-day free trial • No credit card required</p>
-            <div className="flex items-center justify-center space-x-8 text-sm text-slate-500">
-              <span className="flex items-center">
-                <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                99.9% Uptime SLA
-              </span>
-              <span className="flex items-center">
-                <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-                SOC 2 Compliant
-              </span>
-              <span className="flex items-center">
-                <span className="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
-                24/7 Support
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Comprehensive Pricing Section */}
+      <Pricing />
 
       {/* Final CTA Section */}
       <section className="section-padding bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white relative overflow-hidden">
