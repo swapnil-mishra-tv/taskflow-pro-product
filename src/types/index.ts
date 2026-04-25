@@ -100,3 +100,218 @@ export interface ProductShowcase {
     avatar?: string;
   };
 }
+
+// Analytics Feature Types
+export interface AnalyticsFeature {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  category: FeatureCategory;
+  benefits: string[];
+  metrics: string[];
+  visual: FeatureVisual;
+  priority: number;
+  isNew?: boolean;
+  comingSoon?: boolean;
+}
+
+export type FeatureCategory = 
+  | 'velocity'
+  | 'bottlenecks'
+  | 'predictions'
+  | 'monitoring'
+  | 'performance'
+  | 'custom';
+
+export interface FeatureVisual {
+  type: VisualType;
+  data: VisualData;
+  animated: boolean;
+  interactive: boolean;
+  colorScheme: ColorScheme;
+  size: VisualSize;
+}
+
+export type VisualType = 
+  | 'chart'
+  | 'graph'
+  | 'dashboard'
+  | 'metric'
+  | 'timeline'
+  | 'heatmap'
+  | 'gauge'
+  | 'progress';
+
+export type ColorScheme = 
+  | 'blue'
+  | 'green'
+  | 'amber'
+  | 'purple'
+  | 'red'
+  | 'indigo'
+  | 'teal'
+  | 'slate';
+
+export type VisualSize = 'small' | 'medium' | 'large';
+
+export interface VisualData {
+  values?: number[];
+  labels?: string[];
+  datasets?: ChartDataset[];
+  metrics?: MetricData[];
+  progress?: ProgressData;
+  timeline?: TimelineData[];
+  heatmap?: HeatmapData;
+  gauge?: GaugeData;
+}
+
+export interface ChartDataset {
+  label: string;
+  data: number[];
+  color: string;
+  type?: 'line' | 'bar' | 'area';
+}
+
+export interface MetricData {
+  label: string;
+  value: string | number;
+  change?: number;
+  trend?: 'up' | 'down' | 'stable';
+  unit?: string;
+}
+
+export interface ProgressData {
+  current: number;
+  total: number;
+  label: string;
+  segments?: ProgressSegment[];
+}
+
+export interface ProgressSegment {
+  value: number;
+  color: string;
+  label: string;
+}
+
+export interface TimelineData {
+  date: string;
+  value: number;
+  label?: string;
+  status?: 'completed' | 'in-progress' | 'planned';
+}
+
+export interface HeatmapData {
+  rows: string[];
+  columns: string[];
+  values: number[][];
+  maxValue: number;
+}
+
+export interface GaugeData {
+  value: number;
+  min: number;
+  max: number;
+  label: string;
+  thresholds?: GaugeThreshold[];
+}
+
+export interface GaugeThreshold {
+  value: number;
+  color: string;
+  label: string;
+}
+
+// Animation Configuration
+export interface AnimationConfig {
+  enabled: boolean;
+  type: AnimationType;
+  duration: number;
+  delay: number;
+  easing: AnimationEasing;
+  trigger: AnimationTrigger;
+  repeat?: boolean;
+  direction?: AnimationDirection;
+}
+
+export type AnimationType = 
+  | 'fadeIn'
+  | 'fadeInUp'
+  | 'fadeInDown'
+  | 'fadeInLeft'
+  | 'fadeInRight'
+  | 'slideUp'
+  | 'slideDown'
+  | 'slideLeft'
+  | 'slideRight'
+  | 'scale'
+  | 'rotate'
+  | 'bounce'
+  | 'pulse'
+  | 'shake'
+  | 'flip';
+
+export type AnimationEasing = 
+  | 'linear'
+  | 'ease'
+  | 'ease-in'
+  | 'ease-out'
+  | 'ease-in-out'
+  | 'cubic-bezier';
+
+export type AnimationTrigger = 
+  | 'immediate'
+  | 'scroll'
+  | 'hover'
+  | 'click'
+  | 'focus'
+  | 'intersection';
+
+export type AnimationDirection = 
+  | 'normal'
+  | 'reverse'
+  | 'alternate'
+  | 'alternate-reverse';
+
+// Intersection Observer Types
+export interface IntersectionConfig {
+  threshold: number | number[];
+  rootMargin: string;
+  triggerOnce: boolean;
+  skip?: boolean;
+}
+
+export interface IntersectionResult {
+  isIntersecting: boolean;
+  hasIntersected: boolean;
+  entry?: IntersectionObserverEntry;
+}
+
+// Feature Section Configuration
+export interface FeatureSectionConfig {
+  title: string;
+  subtitle?: string;
+  description?: string;
+  badge?: {
+    text: string;
+    variant: 'primary' | 'secondary' | 'success' | 'warning' | 'info';
+  };
+  layout: FeatureLayout;
+  animation: AnimationConfig;
+  background: SectionBackground;
+}
+
+export type FeatureLayout = 
+  | 'grid-2'
+  | 'grid-3'
+  | 'grid-4'
+  | 'masonry'
+  | 'carousel'
+  | 'stacked';
+
+export interface SectionBackground {
+  type: 'solid' | 'gradient' | 'pattern' | 'image';
+  value: string;
+  opacity?: number;
+  overlay?: boolean;
+}

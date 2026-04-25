@@ -1,4 +1,5 @@
 import { Hero } from '../components/Hero';
+import { Features } from '../components/Features';
 import { useScrollToSection } from '../hooks/useScrollToSection';
 
 export function LandingPage(): JSX.Element {
@@ -22,79 +23,8 @@ export function LandingPage(): JSX.Element {
         onSecondaryCTA={handleWatchDemo}
       />
 
-      {/* Features Section */}
-      <section id="features" className="section-padding bg-white">
-        <div className="container-custom">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-medium mb-6">
-              <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-              Powerful Analytics Features
-            </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
-              Data-Driven Project Management
-            </h2>
-            <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
-              Get deep insights into your team's performance with advanced analytics, 
-              predictive modeling, and real-time monitoring designed specifically for engineering teams.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                title: 'Velocity Analytics',
-                description: 'Track team velocity trends, identify patterns, and predict future sprint capacity with machine learning algorithms.',
-                icon: '📈',
-                color: 'blue'
-              },
-              {
-                title: 'Bottleneck Detection',
-                description: 'Automatically identify workflow bottlenecks and receive actionable recommendations to optimize team efficiency.',
-                icon: '🔍',
-                color: 'amber'
-              },
-              {
-                title: 'Predictive Insights',
-                description: 'Forecast project completion dates, resource needs, and potential risks using historical data and AI models.',
-                icon: '🔮',
-                color: 'purple'
-              },
-              {
-                title: 'Custom Metrics',
-                description: 'Define and track custom KPIs that matter to your team, with flexible dashboards and automated reporting.',
-                icon: '📊',
-                color: 'green'
-              },
-              {
-                title: 'Real-time Monitoring',
-                description: 'Monitor project health in real-time with live dashboards, alerts, and automated status updates.',
-                icon: '⚡',
-                color: 'red'
-              },
-              {
-                title: 'Team Performance',
-                description: 'Analyze individual and team performance with detailed reports, burndown charts, and productivity metrics.',
-                icon: '👥',
-                color: 'indigo'
-              }
-            ].map((feature, index) => (
-              <div 
-                key={feature.title}
-                className="group bg-slate-50 rounded-2xl p-8 hover:bg-white hover:shadow-xl transition-all duration-300 border border-slate-100 hover:border-slate-200"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className={`text-4xl mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                  {feature.icon}
-                </div>
-                <h3 className="text-xl font-bold mb-4 text-slate-900 group-hover:text-blue-600 transition-colors duration-300">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-600 leading-relaxed">{feature.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Advanced Analytics Features Section */}
+      <Features />
 
       {/* Analytics Dashboard Preview */}
       <section className="section-padding bg-slate-900 text-white">
