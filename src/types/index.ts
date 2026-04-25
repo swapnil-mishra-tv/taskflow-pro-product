@@ -406,3 +406,82 @@ export interface PricingConfig {
   maxUsers: number;
   maxProjects: number;
 }
+
+// Social Proof Types
+export interface Testimonial {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  company: string;
+  avatar?: string;
+  metrics: TestimonialMetric[];
+  featured: boolean;
+  priority: number;
+}
+
+export interface TestimonialMetric {
+  label: string;
+  value: string;
+  improvement: boolean;
+}
+
+export interface CompanyLogo {
+  id: string;
+  name: string;
+  logoUrl?: string;
+  category: LogoCategory;
+  size: LogoSize;
+  featured: boolean;
+  darkMode: boolean;
+}
+
+export type LogoCategory = 
+  | 'enterprise'
+  | 'startup'
+  | 'agency'
+  | 'saas'
+  | 'fintech'
+  | 'healthcare'
+  | 'ecommerce'
+  | 'education';
+
+export type LogoSize = 'small' | 'medium' | 'large';
+
+export interface SecurityBadge {
+  id: string;
+  name: string;
+  description: string;
+  badgeUrl?: string;
+  verificationUrl?: string;
+  category: BadgeCategory;
+  priority: number;
+}
+
+export type BadgeCategory = 
+  | 'security'
+  | 'compliance'
+  | 'privacy'
+  | 'certification'
+  | 'audit'
+  | 'standard';
+
+export interface Integration {
+  id: string;
+  name: string;
+  description: string;
+  logoUrl?: string;
+  category: IntegrationCategory;
+  popular: boolean;
+  comingSoon: boolean;
+}
+
+export type IntegrationCategory = 
+  | 'version-control'
+  | 'project-management'
+  | 'communication'
+  | 'ci-cd'
+  | 'monitoring'
+  | 'design'
+  | 'documentation'
+  | 'testing';

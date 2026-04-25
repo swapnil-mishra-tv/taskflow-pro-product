@@ -1,6 +1,7 @@
 import { Hero } from '../components/Hero';
 import { Features } from '../components/Features';
 import { Pricing } from '../components/Pricing';
+import { SocialProof } from '../components/SocialProof';
 import { useScrollToSection } from '../hooks/useScrollToSection';
 
 export function LandingPage(): JSX.Element {
@@ -86,6 +87,9 @@ export function LandingPage(): JSX.Element {
 
       {/* Comprehensive Pricing Section */}
       <Pricing />
+
+      {/* Social Proof Section */}
+      <SocialProof />
 
       {/* Final CTA Section */}
       <section className="section-padding bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white relative overflow-hidden">

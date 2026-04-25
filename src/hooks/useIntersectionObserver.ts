@@ -1,202 +1,153 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { IntersectionConfig, IntersectionResult } from '../types';
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { IntersectionConfig, IntersectionResult } from '../types'
 
 interface UseIntersectionObserverOptions extends Partial<IntersectionConfig> {
-  onIntersect?: (entry: IntersectionObserverEntry) => void;
-  onEnter?: (entry: IntersectionObserverEntry) => void;
-  onLeave?: (entry: IntersectionObserverEntry) => void;
+  onEnter?: () => void;
+  onExit?: () => void;
 }
 
 export function useIntersectionObserver(
   options: UseIntersectionObserverOptions = {}
-): [React.RefObject<HTMLElement>, IntersectionResult] {
+): [React.RefObject<HTMLDivElement>, IntersectionResult] {
   const {
     threshold = 0.1,
     rootMargin = '0px',
     triggerOnce = false,
     skip = false,
-    onIntersect,
     onEnter,
-    onLeave
+    onExit
   } = options;
 
-  const elementRef = useRef<HTMLElement>(null);
-  const [result, setResult] = useState<IntersectionResult>({
-    isIntersecting: false,
-    hasIntersected: false
-  });
+  const elementRef = useRef<HTMLDivElement>(null);
+  const [isIntersecting, setIsIntersecting] = useState(false);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  const [entry, setEntry] = useState<IntersectionObserverEntry | undefined>();
 
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const hasTriggeredRef = useRef(false);
+  const handleIntersection = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      const [entry] = entries;
+      if (!entry) return;
 
-  const handleIntersection = useCallback((entries: IntersectionObserverEntry[]): void => {
-    const entry = entries[0];
-    if (!entry) return;
+      setEntry(entry);
+      setIsIntersecting(entry.isIntersecting);
 
-    const isIntersecting = entry.isIntersecting;
-    const wasIntersecting = result.isIntersecting;
-
-    // Update state
-    setResult(prev => ({
-      isIntersecting,
-      hasIntersected: prev.hasIntersected || isIntersecting,
-      entry
-    }));
-
-    // Call callbacks
-    onIntersect?.(entry);
-
-    if (isIntersecting && !wasIntersecting) {
-      onEnter?.(entry);
-      hasTriggeredRef.current = true;
-    } else if (!isIntersecting && wasIntersecting) {
-      onLeave?.(entry);
-    }
-
-    // Disconnect if triggerOnce and has triggered
-    if (triggerOnce && hasTriggeredRef.current && observerRef.current) {
-      observerRef.current.disconnect();
-    }
-  }, [result.isIntersecting, onIntersect, onEnter, onLeave, triggerOnce]);
+      if (entry.isIntersecting) {
+        if (!hasIntersected) {
+          setHasIntersected(true);
+        }
+        onEnter?.();
+      } else {
+        onExit?.();
+      }
+    },
+    [hasIntersected, onEnter, onExit]
+  );
 
   useEffect(() => {
     const element = elementRef.current;
-    
-    if (skip || !element || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
+    if (!element || skip) return;
 
-    // Clean up existing observer
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
-
-    // Create new observer
-    observerRef.current = new IntersectionObserver(handleIntersection, {
+    const observer = new IntersectionObserver(handleIntersection, {
       threshold,
       rootMargin
     });
 
-    observerRef.current.observe(element);
+    observer.observe(element);
 
     return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
+      observer.disconnect();
     };
-  }, [threshold, rootMargin, skip, handleIntersection]);
+  }, [handleIntersection, threshold, rootMargin, skip]);
 
-  // Reset when triggerOnce changes
   useEffect(() => {
-    if (!triggerOnce) {
-      hasTriggeredRef.current = false;
+    if (triggerOnce && hasIntersected) {
+      const element = elementRef.current;
+      if (element) {
+        // Disconnect observer after first intersection if triggerOnce is true
+        const observer = new IntersectionObserver(() => {}, {
+          threshold,
+          rootMargin
+        });
+        observer.disconnect();
+      }
     }
-  }, [triggerOnce]);
+  }, [triggerOnce, hasIntersected, threshold, rootMargin]);
 
-  return [elementRef, result];
+  return [
+    elementRef,
+    {
+      isIntersecting,
+      hasIntersected,
+      entry
+    }
+  ];
 }
 
-// Hook for multiple elements
 export function useIntersectionObserverMultiple(
-  count: number,
   options: UseIntersectionObserverOptions = {}
-): [React.RefObject<HTMLElement>[], IntersectionResult[]] {
-  const refs = useRef<React.RefObject<HTMLElement>[]>([]);
-  const [results, setResults] = useState<IntersectionResult[]>([]);
-
-  // Initialize refs array
-  if (refs.current.length !== count) {
-    refs.current = Array.from({ length: count }, () => ({ current: null }));
-  }
-
-  // Initialize results array
-  useEffect(() => {
-    setResults(Array.from({ length: count }, () => ({
-      isIntersecting: false,
-      hasIntersected: false
-    })));
-  }, [count]);
-
+): [(element: HTMLElement | null) => void, IntersectionResult] {
   const {
     threshold = 0.1,
     rootMargin = '0px',
     triggerOnce = false,
     skip = false,
-    onIntersect,
     onEnter,
-    onLeave
+    onExit
   } = options;
 
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const hasTriggeredRef = useRef<boolean[]>(Array(count).fill(false));
+  const [elements, setElements] = useState<Set<HTMLElement>>(new Set());
+  const [isIntersecting, setIsIntersecting] = useState(false);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  const [entry, setEntry] = useState<IntersectionObserverEntry | undefined>();
 
-  const handleIntersection = useCallback((entries: IntersectionObserverEntry[]): void => {
-    entries.forEach(entry => {
-      const element = entry.target as HTMLElement;
-      const index = refs.current.findIndex(ref => ref.current === element);
-      
-      if (index === -1) return;
+  const addElement = useCallback((element: HTMLElement | null) => {
+    if (element) {
+      setElements(prev => new Set([...prev, element]));
+    }
+  }, []);
 
-      const isIntersecting = entry.isIntersecting;
-      const wasIntersecting = results[index]?.isIntersecting ?? false;
+  const handleIntersection = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      entries.forEach(entry => {
+        setEntry(entry);
+        setIsIntersecting(entry.isIntersecting);
 
-      // Update state for this specific element
-      setResults(prev => {
-        const newResults = [...prev];
-        newResults[index] = {
-          isIntersecting,
-          hasIntersected: (prev[index]?.hasIntersected ?? false) || isIntersecting,
-          entry
-        };
-        return newResults;
+        if (entry.isIntersecting) {
+          if (!hasIntersected) {
+            setHasIntersected(true);
+          }
+          onEnter?.();
+        } else {
+          onExit?.();
+        }
       });
-
-      // Call callbacks
-      onIntersect?.(entry);
-
-      if (isIntersecting && !wasIntersecting) {
-        onEnter?.(entry);
-        hasTriggeredRef.current[index] = true;
-      } else if (!isIntersecting && wasIntersecting) {
-        onLeave?.(entry);
-      }
-
-      // Unobserve if triggerOnce and has triggered
-      if (triggerOnce && hasTriggeredRef.current[index] && observerRef.current) {
-        observerRef.current.unobserve(element);
-      }
-    });
-  }, [results, onIntersect, onEnter, onLeave, triggerOnce]);
+    },
+    [hasIntersected, onEnter, onExit]
+  );
 
   useEffect(() => {
-    if (skip || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
+    if (elements.size === 0 || skip) return;
 
-    // Clean up existing observer
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
-
-    // Create new observer
-    observerRef.current = new IntersectionObserver(handleIntersection, {
+    const observer = new IntersectionObserver(handleIntersection, {
       threshold,
       rootMargin
     });
 
-    // Observe all elements
-    refs.current.forEach(ref => {
-      if (ref.current) {
-        observerRef.current?.observe(ref.current);
-      }
+    elements.forEach(element => {
+      observer.observe(element);
     });
 
     return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
+      observer.disconnect();
     };
-  }, [threshold, rootMargin, skip, handleIntersection, count]);
+  }, [elements, handleIntersection, threshold, rootMargin, skip]);
 
-  return [refs.current, results];
+  return [
+    addElement,
+    {
+      isIntersecting,
+      hasIntersected,
+      entry
+    }
+  ];
 }
